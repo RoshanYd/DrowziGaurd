@@ -44,6 +44,20 @@ ALTER TABLE fatigue_events ENABLE ROW LEVEL SECURITY;
 -- RLS Policies
 -- ═══════════════════════════════════════════════════════════════
 
+-- Helper function to check manager role with SECURITY DEFINER to prevent recursive RLS evaluation
+CREATE OR REPLACE FUNCTION public.is_manager()
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() AND role = 'manager'
+  );
+$$;
+
 -- Profiles: Users can read their own profile
 CREATE POLICY "Users read own profile" ON profiles
   FOR SELECT USING (auth.uid() = id);
@@ -58,12 +72,7 @@ CREATE POLICY "Users insert own profile" ON profiles
 
 -- Managers can read all profiles
 CREATE POLICY "Managers read all profiles" ON profiles
-  FOR SELECT USING (
-    EXISTS (
-      SELECT 1 FROM profiles AS p
-      WHERE p.id = auth.uid() AND p.role = 'manager'
-    )
-  );
+  FOR SELECT USING (public.is_manager());
 
 -- Shifts: Drivers can create their own shifts
 CREATE POLICY "Drivers create own shifts" ON shifts
@@ -79,12 +88,7 @@ CREATE POLICY "Drivers update own shifts" ON shifts
 
 -- Shifts: Managers can read all shifts
 CREATE POLICY "Managers read all shifts" ON shifts
-  FOR SELECT USING (
-    EXISTS (
-      SELECT 1 FROM profiles
-      WHERE profiles.id = auth.uid() AND profiles.role = 'manager'
-    )
-  );
+  FOR SELECT USING (public.is_manager());
 
 -- Fatigue Events: Drivers can insert their own events
 CREATE POLICY "Drivers insert own events" ON fatigue_events
@@ -96,12 +100,7 @@ CREATE POLICY "Drivers read own events" ON fatigue_events
 
 -- Fatigue Events: Managers can read all events
 CREATE POLICY "Managers read all fatigue events" ON fatigue_events
-  FOR SELECT USING (
-    EXISTS (
-      SELECT 1 FROM profiles
-      WHERE profiles.id = auth.uid() AND profiles.role = 'manager'
-    )
-  );
+  FOR SELECT USING (public.is_manager());
 
 -- ═══════════════════════════════════════════════════════════════
 -- Supabase Realtime — Enable for fatigue_events
