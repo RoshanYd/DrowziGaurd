@@ -730,12 +730,12 @@ export default function WebcamMonitor({
   };
 
   return (
-    <div className="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl flex flex-col">
+    <div className="relative w-full rounded-2xl overflow-hidden bg-[#1c1f29] border border-[#434655]/45 shadow-2xl flex flex-col">
       {/* Hidden Native Video */}
       <video ref={videoRef} playsInline muted className="hidden" />
 
-      {/* Main Responsive Canvas */}
-      <div className="relative aspect-[4/3] sm:aspect-video w-full bg-slate-950 overflow-hidden">
+      {/* Main Responsive Optical Viewport */}
+      <div className="relative aspect-[4/3] sm:aspect-video w-full bg-[#0a0e17] overflow-hidden">
         {/* Render Canvas when camera is active */}
         {isCameraActive ? (
           <canvas
@@ -743,20 +743,23 @@ export default function WebcamMonitor({
             className="w-full h-full object-cover transform -scale-x-100"
           />
         ) : (
-          /* Camera Stopped / Standby View */
-          <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-slate-400 p-6 text-center gap-3">
-            <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 shadow-inner">
-              <VideoOff className="w-8 h-8 text-amber-500/60" />
+          /* Camera Stopped / Standby View — Clean & Unobstructed */
+          <div className="w-full h-full flex flex-col items-center justify-center bg-[#0a0e17] text-[#c3c6d7] p-5 sm:p-6 text-center gap-3">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#1c1f29] border border-[#434655]/50 flex items-center justify-center shadow-inner">
+              <VideoOff className="w-7 h-7 sm:w-8 sm:h-8 text-amber-400/80" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">Camera Standby / Paused</h3>
-              <p className="text-xs text-slate-400 mt-1 max-w-sm">
-                Optical monitoring is paused. Tap below or use the top button to resume camera surveillance.
+              <h3 className="font-headline text-sm sm:text-base font-bold text-white">
+                Camera Standby / Paused
+              </h3>
+              <p className="text-[11px] sm:text-xs text-[#8d90a0] mt-1 max-w-xs sm:max-w-sm leading-relaxed">
+                Optical monitoring is paused. Tap below to resume 60 FPS facial surveillance.
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setCameraActiveHandler(true)}
-              className="mt-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-blue-900/50 glow-blue"
+              className="mt-1 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0f69dc] hover:bg-[#2563eb] text-white text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-[#0f69dc]/30 glow-blue active:scale-[0.98]"
             >
               <Play className="w-4 h-4 fill-white" /> Resume Camera Feed
             </button>
@@ -765,41 +768,41 @@ export default function WebcamMonitor({
 
         {/* Loading Indicator */}
         {isCameraActive && !hasCamera && !cameraError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-400 gap-3 p-4 text-center">
-            <RefreshCw className="w-8 h-8 animate-spin text-blue-500" />
-            <p className="text-sm font-semibold text-slate-200">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0a0e17]/92 text-[#c3c6d7] gap-3 p-4 text-center">
+            <RefreshCw className="w-8 h-8 animate-spin text-[#4cd7f6]" />
+            <p className="font-headline text-sm font-semibold text-white">
               Initializing AI Vision &amp; Camera...
             </p>
-            <p className="text-xs text-slate-400">Loading MediaPipe 468 Face Mesh</p>
+            <p className="text-xs text-[#8d90a0]">Loading MediaPipe 468 Face Mesh</p>
           </div>
         )}
 
         {/* Error Indicator */}
         {isCameraActive && cameraError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 text-red-400 p-6 text-center gap-3">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0a0e17]/95 text-[#ffb4ab] p-6 text-center gap-3">
             <AlertCircle className="w-10 h-10 text-red-500" />
-            <p className="text-sm font-semibold">{cameraError}</p>
+            <p className="text-sm font-semibold max-w-sm">{cameraError}</p>
           </div>
         )}
 
-        {/* Top Control Bar: Mobile Friendly */}
-        <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
-          {/* Status Badge */}
-          <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/85 border border-slate-700/80 backdrop-blur-md shadow-lg">
+        {/* Top High-Contrast HUD Overlay Bar */}
+        <div className="absolute top-2.5 sm:top-3 inset-x-2.5 sm:inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
+          {/* Status Pill (High-Opacity Obsidian Glass) */}
+          <div className="pointer-events-auto h-9 px-3 rounded-full bg-[#0a0e17]/90 border border-[#434655]/60 backdrop-blur-md flex items-center gap-2 shadow-lg">
             <div
-              className={`w-2.5 h-2.5 rounded-full ${
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                 !isCameraActive
-                  ? "bg-slate-500"
+                  ? "bg-[#8d90a0]"
                   : driverState === "ALERT"
-                  ? "bg-emerald-400"
+                  ? "bg-[#4edea3]"
                   : driverState === "BLINKING"
-                  ? "bg-sky-400"
+                  ? "bg-[#4cd7f6]"
                   : driverState === "DROWSY_PRECURSOR"
                   ? "bg-amber-400 animate-pulse"
                   : "bg-red-500 animate-ping"
               }`}
             />
-            <span className="text-xs font-mono font-bold text-slate-100">
+            <span className="text-[11px] sm:text-xs font-mono font-bold text-white whitespace-nowrap">
               {!isCameraActive
                 ? "CAMERA PAUSED"
                 : driverState === "ALERT"
@@ -816,178 +819,172 @@ export default function WebcamMonitor({
             </span>
             {isCameraActive && (
               <>
-                <span className="text-xs text-slate-500">|</span>
-                <span className="text-xs font-mono text-emerald-400">{fps} FPS</span>
+                <span className="text-xs text-[#434655]">|</span>
+                <span className="text-[11px] sm:text-xs font-mono font-semibold text-[#4edea3] tabular-nums whitespace-nowrap">
+                  {fps} FPS
+                </span>
               </>
             )}
           </div>
 
-          {/* Quick Actions (Stop/Start Camera, Switch Camera, WakeLock) */}
+          {/* Right HUD Controls: Stay Awake + Flip Camera */}
           <div className="pointer-events-auto flex items-center gap-1.5">
             {wakeLockActive && isCameraActive && (
               <div
-                title="Screen Wake Lock Active (Screen will not turn off)"
-                className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono"
+                title="Screen Wake Lock Active (Screen stays awake)"
+                className="hidden sm:flex h-9 items-center gap-1.5 px-3 rounded-full bg-[#0a0e17]/90 border border-[#4edea3]/35 text-[#4edea3] text-[11px] font-mono font-semibold backdrop-blur-md shadow-lg"
               >
-                <Zap className="w-3 h-3" /> Stay Awake
+                <Zap className="w-3.5 h-3.5" /> Stay Awake
               </div>
             )}
 
-            {/* Stop / Start Camera Button */}
-            <button
-              onClick={() => setCameraActiveHandler(!isCameraActive)}
-              title={isCameraActive ? "Stop Camera" : "Start Camera"}
-              className={`p-2 rounded-xl border backdrop-blur-md transition flex items-center gap-1 text-xs font-medium ${
-                isCameraActive
-                  ? "bg-rose-500/20 border-rose-500/40 text-rose-300 hover:bg-rose-500/30"
-                  : "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30"
-              }`}
-            >
-              {isCameraActive ? (
-                <>
-                  <VideoOff className="w-4 h-4 text-rose-400" />
-                  <span className="hidden sm:inline">Stop Cam</span>
-                </>
-              ) : (
-                <>
-                  <Video className="w-4 h-4 text-emerald-400" />
-                  <span className="hidden sm:inline">Start Cam</span>
-                </>
-              )}
-            </button>
-
-            {/* Flip Camera Button */}
             {isCameraActive && (
               <button
+                type="button"
                 onClick={toggleCamera}
                 title="Switch Front/Rear Camera"
-                className="p-2 rounded-xl bg-slate-950/80 border border-slate-700/80 text-slate-300 hover:text-white backdrop-blur-md transition hover:bg-slate-800"
+                aria-label="Flip Camera"
+                className="w-10 h-10 min-w-[40px] min-h-[40px] sm:w-11 sm:h-11 rounded-full bg-[#0a0e17]/90 border border-[#434655]/60 text-[#4cd7f6] hover:text-white hover:bg-[#262a34] backdrop-blur-md transition flex items-center justify-center shadow-lg active:scale-95"
               >
-                <FlipHorizontal className="w-4 h-4" />
+                <FlipHorizontal className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
           </div>
         </div>
 
-        {/* State Banner: Visible when Eyes Closed */}
+        {/* Dynamic Eye-Closure Caution Banner */}
         {isCameraActive && closedSeconds > 0.4 && (
-          <div className="absolute top-14 inset-x-4 flex justify-center">
+          <div className="absolute bottom-3 inset-x-3 flex justify-center pointer-events-none">
             <div
-              className={`px-4 py-2 rounded-xl border text-xs font-mono font-bold shadow-xl backdrop-blur-md animate-bounce ${
+              className={`px-4 py-2 rounded-xl border text-xs font-mono font-bold shadow-2xl backdrop-blur-md animate-bounce ${
                 closedSeconds >= 2.0
-                  ? "bg-red-500/90 text-white border-red-400"
-                  : "bg-amber-500/90 text-slate-950 border-amber-300"
+                  ? "bg-red-600/95 text-white border-red-400"
+                  : "bg-amber-500/95 text-[#0a0e17] border-amber-300"
               }`}
             >
               {closedSeconds >= 2.0
                 ? `CRITICAL MICROSLEEP: Eyes closed for ${closedSeconds}s!`
-                : `Caution: Eyes closed for ${closedSeconds}s (Alarm triggers at 2.0s)`}
+                : `Caution: Eyes closed for ${closedSeconds}s (Alarm at 2.0s)`}
             </div>
           </div>
         )}
+      </div>
 
-        {/* Bottom Responsive Telemetry Bar */}
-        <div className="absolute bottom-3 inset-x-3 grid grid-cols-4 gap-1.5 sm:gap-2 bg-slate-950/90 border border-slate-800 backdrop-blur-md rounded-xl p-2 sm:p-2.5 text-center">
-          {/* EAR */}
-          <div className="flex flex-col">
-            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">
-              EAR (Eyes)
-            </span>
-            <span
-              className={`text-xs sm:text-base font-mono font-bold ${
+      {/* Docked 4-Column Telemetry Strip (Positioned cleanly BELOW video — zero overlap) */}
+      <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 bg-[#181b25] p-2 sm:p-3 border-t border-[#434655]/35 text-center">
+        {/* EAR */}
+        <div className="flex flex-col items-center justify-center py-1.5 px-1 sm:px-2 rounded-xl bg-[#1c1f29] border border-[#434655]/25">
+          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#8d90a0]">
+            EAR (Eyes)
+          </span>
+          <span
+            className={`text-xs sm:text-base font-headline font-bold tabular-nums mt-0.5 ${
+              !isCameraActive
+                ? "text-[#8d90a0]"
+                : earValue < 0.22
+                ? "text-[#ffb4ab]"
+                : "text-[#4edea3]"
+            }`}
+          >
+            {isCameraActive ? earValue.toFixed(2) : "--"}
+          </span>
+          <div className="w-full bg-[#0a0e17] h-1 rounded-full overflow-hidden mt-1.5">
+            <div
+              className={`h-full transition-all duration-150 ${
                 !isCameraActive
-                  ? "text-slate-500"
-                  : earValue < 0.20
-                  ? "text-red-400"
-                  : "text-emerald-400"
+                  ? "bg-[#31353f]"
+                  : earValue < 0.22
+                  ? "bg-red-500"
+                  : "bg-[#4edea3]"
               }`}
-            >
-              {isCameraActive ? earValue.toFixed(2) : "--"}
-            </span>
-            <div className="w-full bg-slate-800 h-1 rounded-full overflow-hidden mt-1">
-              <div
-                className={`h-full ${
-                  !isCameraActive ? "bg-slate-700" : earValue < 0.20 ? "bg-red-500" : "bg-emerald-500"
-                }`}
-                style={{ width: `${isCameraActive ? Math.min(earValue / 0.4, 1) * 100 : 0}%` }}
-              />
-            </div>
+              style={{ width: `${isCameraActive ? Math.min(earValue / 0.45, 1) * 100 : 0}%` }}
+            />
           </div>
+        </div>
 
-          {/* MAR */}
-          <div className="flex flex-col">
-            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">
-              MAR (Mouth)
-            </span>
-            <span
-              className={`text-xs sm:text-base font-mono font-bold ${
+        {/* MAR */}
+        <div className="flex flex-col items-center justify-center py-1.5 px-1 sm:px-2 rounded-xl bg-[#1c1f29] border border-[#434655]/25">
+          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#8d90a0]">
+            MAR (Mouth)
+          </span>
+          <span
+            className={`text-xs sm:text-base font-headline font-bold tabular-nums mt-0.5 ${
+              !isCameraActive
+                ? "text-[#8d90a0]"
+                : marValue > 0.65
+                ? "text-amber-400"
+                : "text-[#4cd7f6]"
+            }`}
+          >
+            {isCameraActive ? marValue.toFixed(2) : "--"}
+          </span>
+          <div className="w-full bg-[#0a0e17] h-1 rounded-full overflow-hidden mt-1.5">
+            <div
+              className={`h-full transition-all duration-150 ${
                 !isCameraActive
-                  ? "text-slate-500"
+                  ? "bg-[#31353f]"
                   : marValue > 0.65
-                  ? "text-amber-400"
-                  : "text-blue-400"
+                  ? "bg-amber-500"
+                  : "bg-[#4cd7f6]"
               }`}
-            >
-              {isCameraActive ? marValue.toFixed(2) : "--"}
-            </span>
-            <div className="w-full bg-slate-800 h-1 rounded-full overflow-hidden mt-1">
-              <div
-                className={`h-full ${
-                  !isCameraActive ? "bg-slate-700" : marValue > 0.65 ? "bg-amber-500" : "bg-blue-500"
-                }`}
-                style={{ width: `${isCameraActive ? Math.min(marValue / 1.0, 1) * 100 : 0}%` }}
-              />
-            </div>
+              style={{ width: `${isCameraActive ? Math.min(marValue / 1.0, 1) * 100 : 0}%` }}
+            />
           </div>
+        </div>
 
-          {/* PERCLOS */}
-          <div className="flex flex-col">
-            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">
-              PERCLOS
-            </span>
-            <span
-              className={`text-xs sm:text-base font-mono font-bold ${
+        {/* PERCLOS */}
+        <div className="flex flex-col items-center justify-center py-1.5 px-1 sm:px-2 rounded-xl bg-[#1c1f29] border border-[#434655]/25">
+          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#8d90a0]">
+            PERCLOS
+          </span>
+          <span
+            className={`text-xs sm:text-base font-headline font-bold tabular-nums mt-0.5 ${
+              !isCameraActive
+                ? "text-[#8d90a0]"
+                : perclosValue > 0.4
+                ? "text-[#ffb4ab]"
+                : "text-[#dfe2ef]"
+            }`}
+          >
+            {isCameraActive ? `${(perclosValue * 100).toFixed(0)}%` : "--"}
+          </span>
+          <div className="w-full bg-[#0a0e17] h-1 rounded-full overflow-hidden mt-1.5">
+            <div
+              className={`h-full transition-all duration-150 ${
                 !isCameraActive
-                  ? "text-slate-500"
-                  : perclosValue > 0.40
-                  ? "text-red-400"
-                  : "text-slate-200"
+                  ? "bg-[#31353f]"
+                  : perclosValue > 0.4
+                  ? "bg-red-500"
+                  : "bg-[#4cd7f6]"
               }`}
-            >
-              {isCameraActive ? `${(perclosValue * 100).toFixed(0)}%` : "--"}
-            </span>
-            <div className="w-full bg-slate-800 h-1 rounded-full overflow-hidden mt-1">
-              <div
-                className={`h-full ${
-                  !isCameraActive ? "bg-slate-700" : perclosValue > 0.40 ? "bg-red-500" : "bg-cyan-500"
-                }`}
-                style={{ width: `${isCameraActive ? Math.min(perclosValue, 1) * 100 : 0}%` }}
-              />
-            </div>
+              style={{ width: `${isCameraActive ? Math.min(perclosValue, 1) * 100 : 0}%` }}
+            />
           </div>
+        </div>
 
-          {/* Natural Blinks Recorded */}
-          <div className="flex flex-col">
-            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">
-              Blinks
-            </span>
-            <span className="text-xs sm:text-base font-mono font-bold text-sky-400">
-              {blinkCount}
-            </span>
-            <span className="text-[8px] text-slate-500 hidden sm:block">Filtered (Normal)</span>
-          </div>
+        {/* Natural Blinks Recorded */}
+        <div className="flex flex-col items-center justify-center py-1.5 px-1 sm:px-2 rounded-xl bg-[#1c1f29] border border-[#434655]/25">
+          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#8d90a0]">
+            Blinks
+          </span>
+          <span className="text-xs sm:text-base font-headline font-bold text-[#adc6ff] tabular-nums mt-0.5">
+            {blinkCount}
+          </span>
+          <span className="text-[9px] text-[#8d90a0] mt-1 truncate max-w-full">
+            Filtered
+          </span>
         </div>
       </div>
 
-      {/* Model Engine Badge Footer */}
-      <div className="px-3 py-1.5 border-t border-slate-800/80 bg-slate-950 flex items-center justify-between text-[11px] text-slate-400">
-        <div className="flex items-center gap-1.5">
-          <Cpu className="w-3.5 h-3.5 text-blue-400" />
-          <span>{modelType}</span>
+      {/* Model Engine Status Strip */}
+      <div className="px-3 sm:px-4 py-2 border-t border-[#434655]/35 bg-[#0a0e17] flex items-center justify-between gap-2 text-[11px] text-[#8d90a0]">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Cpu className="w-3.5 h-3.5 text-[#adc6ff] shrink-0" />
+          <span className="truncate">{modelType}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] text-slate-500 font-mono">Blink Filter: 100-350ms</span>
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[10px] font-mono text-[#c3c6d7]/75">Blink Filter: 100–350ms</span>
+          <ShieldCheck className="w-3.5 h-3.5 text-[#4edea3]" />
         </div>
       </div>
     </div>

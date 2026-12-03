@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-// Clean inline SVGs to avoid React 19 / Turbopack barrel import dispatcher mismatches
 function ShieldIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -39,32 +38,16 @@ function ArrowRightIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function ZapIcon({ className = "w-3 h-3" }: { className?: string }) {
+function VideoIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+      <rect x="2" y="6" width="14" height="12" rx="2" />
     </svg>
   );
 }
 
-function CpuIcon({ className = "w-3 h-3" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect width="16" height="16" x="4" y="4" rx="2" />
-      <rect width="6" height="6" x="9" y="9" rx="1" />
-      <path d="M15 2v2" />
-      <path d="M15 20v2" />
-      <path d="M2 15h2" />
-      <path d="M2 9h2" />
-      <path d="M20 15h2" />
-      <path d="M20 9h2" />
-      <path d="M9 2v2" />
-      <path d="M9 20v2" />
-    </svg>
-  );
-}
-
-function RadioIcon({ className = "w-3 h-3" }: { className?: string }) {
+function RadioIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="2" />
@@ -73,7 +56,7 @@ function RadioIcon({ className = "w-3 h-3" }: { className?: string }) {
   );
 }
 
-function FileTextIcon({ className = "w-8 h-8" }: { className?: string }) {
+function FileTextIcon({ className = "w-6 h-6" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
@@ -85,217 +68,395 @@ function FileTextIcon({ className = "w-8 h-8" }: { className?: string }) {
   );
 }
 
+function LogInIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      <polyline points="10 17 15 12 10 7" />
+      <line x1="15" x2="3" y1="12" y2="12" />
+    </svg>
+  );
+}
+
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[hsl(222,47%,4%)] text-slate-100 flex flex-col selection:bg-blue-600 selection:text-white">
-      {/* Navigation */}
-      <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-xl sticky top-0 z-50 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 p-[1px] shadow-lg shadow-blue-500/20">
-              <div className="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
-                <ShieldIcon className="w-5 h-5 text-blue-400" />
+    <div className="min-h-screen bg-[#0f131c] text-[#dfe2ef] flex flex-col selection:bg-[#0f69dc] selection:text-white">
+      {/* Top Glassmorphic ADAS Navigation Bar */}
+      <header className="sticky top-0 w-full z-50 bg-[#0f131c]/85 backdrop-blur-xl border-b border-[#434655]/35 pt-safe">
+        <div className="h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-2">
+          {/* Brand */}
+          <Link href="/" className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#0f69dc] to-[#4cd7f6] p-[1px] shadow-lg shadow-[#0f69dc]/25 shrink-0">
+              <div className="w-full h-full bg-[#0a0e17] rounded-[11px] flex items-center justify-center">
+                <ShieldIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#adc6ff]" />
               </div>
             </div>
-            <div>
-              <span className="font-black text-lg tracking-tight text-white flex items-center gap-1.5">
-                DrowsiGuard
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-headline font-bold text-base sm:text-lg tracking-tight text-white truncate">
+                  DrowsiGuard
+                </span>
+                <span className="hidden xs:inline-block text-[10px] uppercase font-mono font-semibold px-2 py-0.5 rounded-full bg-[#262a34] text-[#4cd7f6] border border-[#4cd7f6]/25">
                   Edge AI 2.0
                 </span>
-              </span>
-              <p className="text-[11px] text-slate-400">Real-Time Driver Fatigue Monitor</p>
+              </div>
+              <p className="text-[10px] sm:text-[11px] text-[#c3c6d7]/75 truncate hidden sm:block">
+                Real-Time ADAS Fatigue Monitor
+              </p>
             </div>
-          </div>
+          </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Actions */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/login"
+              className="hidden md:inline-flex px-3.5 py-2 rounded-xl text-[#c3c6d7] hover:text-white hover:bg-[#262a34] text-xs font-semibold items-center gap-1.5 transition"
+            >
+              <LogInIcon className="w-3.5 h-3.5" /> Sign In
+            </Link>
             <Link
               href="/driver"
-              className="hidden sm:flex px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-slate-200 text-xs font-semibold items-center gap-1.5 transition"
+              className="hidden sm:inline-flex px-3.5 py-2 rounded-xl border border-[#434655]/50 bg-[#1c1f29] hover:bg-[#262a34] text-[#dfe2ef] text-xs font-semibold items-center gap-1.5 transition"
             >
-              <EyeIcon className="w-3.5 h-3.5 text-blue-400" /> Driver Cabin
+              <EyeIcon className="w-3.5 h-3.5 text-[#4cd7f6]" /> Driver Cabin
             </Link>
             <Link
               href="/manager"
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 transition shadow-lg shadow-blue-900/40 glow-blue"
+              className="px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl bg-[#0f69dc] hover:bg-[#2563eb] text-[#ecf0ff] text-xs font-semibold flex items-center gap-1.5 transition shadow-lg shadow-[#0f69dc]/30 glow-blue"
             >
-              <TruckIcon className="w-3.5 h-3.5" /> Fleet Dashboard
+              <TruckIcon className="w-3.5 h-3.5" />
+              <span>Fleet Radar</span>
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
       <main className="flex-1 flex flex-col">
-        <section className="relative px-6 pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden">
-          {/* Ambient Glows */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none" />
-          <div className="absolute top-1/3 left-1/3 w-[350px] h-[200px] bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none" />
+        {/* Hero Section with Asymmetric 12-Col Layout & Live Cockpit Preview */}
+        <section className="relative w-full overflow-hidden py-10 sm:py-16 lg:py-24">
+          {/* Subtle Tactical Grid & Ambient Radial Glows */}
+          <div className="pointer-events-none absolute inset-0 tactical-grid-bg opacity-45" />
+          <div className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-[#0f69dc]/20 blur-[120px]" />
+          <div className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-[#4cd7f6]/10 blur-[100px]" />
 
-          <div className="max-w-5xl mx-auto text-center relative z-10 flex flex-col items-center">
-            {/* Tech Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 backdrop-blur-md mb-6 shadow-xl">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-medium text-slate-300">
-                MediaPipe 468 Face Mesh + In-Browser Quantized LSTM
-              </span>
-            </div>
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Left 7 Columns: Headline, Copy & Ergonomic CTAs */}
+              <div className="flex flex-col items-start gap-5 sm:gap-6 lg:col-span-7 text-left">
+                <div className="inline-flex items-center gap-2.5 rounded-full bg-[#262a34]/90 border border-[#4cd7f6]/25 px-3.5 py-1.5 shadow-lg backdrop-blur-md">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#4edea3]" />
+                  <span className="font-mono text-[11px] sm:text-xs font-medium tracking-wide text-[#4cd7f6]">
+                    MediaPipe 468 Mesh + Quantized ONNX • 60 FPS Edge
+                  </span>
+                </div>
 
-            {/* Headline */}
-            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white mb-6 leading-[1.1]">
-              Sub-10ms Edge AI for{" "}
-              <span className="gradient-text">Driver Fatigue Detection</span>
-            </h1>
+                <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-white">
+                  Sub-10ms Edge AI for{" "}
+                  <span className="gradient-text">Driver Fatigue Detection</span>
+                </h1>
 
-            {/* Subtitle */}
-            <p className="max-w-2xl text-sm sm:text-base md:text-lg text-slate-300 leading-relaxed mb-10">
-              Eliminate catastrophic road accidents caused by driver fatigue.
-              DrowsiGuard runs lightweight neural inference entirely inside the driver cabin
-              browser, dispatching instant audio alarms with zero cloud latency.
-            </p>
+                <p className="max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-[#c3c6d7]">
+                  Zero-latency in-cabin drowsiness monitoring powered by client-side neural inference.
+                  Track clinical PERCLOS metrics at 60 FPS and dispatch voice &amp; radar interventions
+                  in 2.0 seconds before microsleep occurs.
+                </p>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-              <Link
-                href="/driver"
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 shadow-xl shadow-blue-900/50 transition transform hover:-translate-y-0.5 glow-blue"
-              >
-                <EyeIcon className="w-4 h-4" /> Open Driver Cabin
-                <ArrowRightIcon className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/manager"
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition transform hover:-translate-y-0.5"
-              >
-                <TruckIcon className="w-4 h-4 text-cyan-400" /> Fleet Manager Radar
-              </Link>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto pt-1">
+                  <Link
+                    href="/driver"
+                    className="min-h-[48px] px-6 py-3.5 rounded-xl bg-[#0f69dc] hover:bg-[#2563eb] text-white font-headline text-sm font-semibold flex items-center justify-center gap-2.5 shadow-xl shadow-[#0f69dc]/30 transition-all hover:-translate-y-0.5 glow-blue"
+                  >
+                    <VideoIcon className="w-4 h-4" />
+                    <span>Launch Driver Cabin</span>
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href="/manager"
+                    className="min-h-[48px] px-6 py-3.5 rounded-xl bg-[#262a34]/85 hover:bg-[#31353f] border border-[#434655]/60 text-[#4cd7f6] font-headline text-sm font-semibold flex items-center justify-center gap-2.5 transition-all hover:-translate-y-0.5"
+                  >
+                    <RadioIcon className="w-4 h-4" />
+                    <span>Open Fleet Radar</span>
+                  </Link>
+                </div>
+
+                {/* Mobile quick sign-in link */}
+                <div className="flex items-center gap-4 pt-1 text-xs text-[#8d90a0]">
+                  <Link href="/login" className="hover:text-[#adc6ff] transition flex items-center gap-1.5">
+                    <LogInIcon className="w-3.5 h-3.5" /> Sign in to operator portal
+                  </Link>
+                  <span>&bull;</span>
+                  <span>100% browser-side privacy</span>
+                </div>
+              </div>
+
+              {/* Right 5 Columns: Live Simulated Cockpit Preview Card */}
+              <div className="lg:col-span-5">
+                <div className="relative overflow-hidden rounded-2xl bg-[#1c1f29]/95 border border-[#434655]/45 p-3 sm:p-4 shadow-2xl backdrop-blur-xl">
+                  {/* Top HUD Header */}
+                  <div className="mb-3 flex items-center justify-between px-1">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#4edea3] animate-pulse" />
+                      <span className="font-mono text-xs font-semibold tracking-wider text-[#dfe2ef]">
+                        CAM_01 // CABIN_IR
+                      </span>
+                    </div>
+                    <span className="rounded-md bg-[#0a0e17] border border-[#434655]/40 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#4cd7f6]">
+                      60.0 FPS
+                    </span>
+                  </div>
+
+                  {/* Simulated ADAS Reticle Viewport */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0a0e17] border border-[#434655]/35 flex flex-col justify-between p-3">
+                    {/* Subtle scanline grid */}
+                    <div className="pointer-events-none absolute inset-0 tactical-grid-bg opacity-35" />
+
+                    {/* Top corner status */}
+                    <div className="relative z-10 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f131c]/90 border border-[#4edea3]/30 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#4edea3]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#4edea3]" />
+                        ALERT // VIGILANT
+                      </span>
+                      <span className="font-mono text-[10px] text-[#8d90a0]">468 LANDMARKS</span>
+                    </div>
+
+                    {/* Central Reticle & Eye Tracking Nodes SVG */}
+                    <svg
+                      className="pointer-events-none relative z-10 mx-auto w-full max-w-[260px] h-auto"
+                      fill="none"
+                      viewBox="0 0 320 170"
+                    >
+                      {/* Corner Reticle Brackets */}
+                      <path d="M70 30 L90 30 M70 30 L70 50" stroke="#4cd7f6" strokeWidth="1.75" opacity="0.85" />
+                      <path d="M250 30 L230 30 M250 30 L250 50" stroke="#4cd7f6" strokeWidth="1.75" opacity="0.85" />
+                      <path d="M70 140 L90 140 M70 140 L70 120" stroke="#4cd7f6" strokeWidth="1.75" opacity="0.85" />
+                      <path d="M250 140 L230 140 M250 140 L250 120" stroke="#4cd7f6" strokeWidth="1.75" opacity="0.85" />
+
+                      {/* Face Halo Oval */}
+                      <ellipse
+                        cx="160"
+                        cy="85"
+                        rx="56"
+                        ry="68"
+                        stroke="#adc6ff"
+                        strokeOpacity="0.28"
+                        strokeWidth="1.25"
+                        strokeDasharray="4 4"
+                      />
+
+                      {/* Bilateral Eye Tracking Contours */}
+                      <ellipse
+                        cx="134"
+                        cy="72"
+                        rx="15"
+                        ry="8"
+                        stroke="#4edea3"
+                        strokeDasharray="3 2"
+                        strokeWidth="1.5"
+                      />
+                      <ellipse
+                        cx="186"
+                        cy="72"
+                        rx="15"
+                        ry="8"
+                        stroke="#4edea3"
+                        strokeDasharray="3 2"
+                        strokeWidth="1.5"
+                      />
+                      <circle cx="134" cy="72" r="2.75" fill="#4cd7f6" />
+                      <circle cx="186" cy="72" r="2.75" fill="#4cd7f6" />
+
+                      {/* Mouth Landmark Curve */}
+                      <path d="M142 114 Q160 122 178 114" stroke="#adc6ff" strokeWidth="1.4" opacity="0.7" />
+                      <circle cx="142" cy="114" r="1.8" fill="#adc6ff" />
+                      <circle cx="178" cy="114" r="1.8" fill="#adc6ff" />
+                    </svg>
+
+                    {/* High-Contrast Docked Telemetry Pills */}
+                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 rounded-lg bg-[#181b25]/95 border border-[#434655]/45 px-2.5 py-1.5">
+                          <span className="h-2 w-2 rounded-full bg-[#4edea3]" />
+                          <span className="font-mono text-[11px] font-semibold text-white">EAR 0.34</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 rounded-lg bg-[#181b25]/95 border border-[#434655]/45 px-2.5 py-1.5">
+                          <span className="h-2 w-2 rounded-full bg-[#4cd7f6]" />
+                          <span className="font-mono text-[11px] font-semibold text-white">PERCLOS 4%</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 rounded-lg bg-[#181b25]/95 border border-[#4edea3]/30 px-2.5 py-1.5">
+                        <span className="h-2 w-2 animate-pulse rounded-full bg-[#4edea3]" />
+                        <span className="font-mono text-[11px] font-medium text-[#4edea3]">
+                          Voice Alert Ready
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* System Topology / Pipeline Architecture */}
-        <section className="px-6 py-16 border-y border-slate-800/80 bg-slate-950/40 relative">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <span className="text-xs font-mono uppercase text-blue-400 tracking-wider">
-                System Topology &amp; Latency Profile
+        {/* Deterministic 4-Stage Inference Pipeline */}
+        <section className="w-full bg-[#181b25]/80 border-y border-[#434655]/30 py-14 sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <div className="mb-10 flex flex-col gap-1.5">
+              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#4cd7f6]">
+                EDGE PROCESSING TOPOLOGY
               </span>
-              <h2 className="text-2xl md:text-4xl font-extrabold text-white mt-1">
-                Zero Cloud-Dependency at the Edge
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-white">
+                Deterministic 4-Stage Inference Pipeline
               </h2>
             </div>
 
-            {/* Interactive 4-Stage Flow Diagram */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {/* Step 1 */}
-              <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4 font-mono font-bold">
-                    01
-                  </div>
-                  <h3 className="font-bold text-base text-white mb-2">WebRTC Video</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    HTML5 video stream captured at 30 FPS inside browser memory. Zero frame data transmitted outside device.
-                  </p>
+            <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:gap-2.5">
+              {/* Stage 01 */}
+              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[#1c1f29] border border-[#434655]/35 p-5 sm:p-6 shadow-lg transition-transform hover:-translate-y-0.5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#adc6ff]">01</span>
+                  <span className="rounded-md bg-[#262a34] px-2.5 py-1 font-mono text-xs font-semibold text-[#4edea3]">
+                    0ms
+                  </span>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-800 font-mono text-[11px] text-emerald-400 flex items-center gap-1">
-                  <ZapIcon className="w-3 h-3" /> 0ms Latency
-                </div>
+                <h3 className="font-headline text-lg font-bold text-white">WebRTC Capture</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#c3c6d7]">
+                  Zero-copy 60 FPS video stream captured inside browser memory. No raw frames ever leave the cabin.
+                </p>
               </div>
 
-              {/* Step 2 */}
-              <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-cyan-600/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4 font-mono font-bold">
-                    02
-                  </div>
-                  <h3 className="font-bold text-base text-white mb-2">MediaPipe Mesh</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Extracts 468 3D landmarks via WebAssembly. Computes EAR (Eye Aspect Ratio) and MAR (Mouth Aspect Ratio).
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-800 font-mono text-[11px] text-cyan-400 flex items-center gap-1">
-                  <CpuIcon className="w-3 h-3" /> WASM SIMD
-                </div>
+              <div className="flex items-center justify-center text-[#8d90a0]/50 py-1 lg:py-0">
+                <ArrowRightIcon className="w-5 h-5 rotate-90 lg:rotate-0" />
               </div>
 
-              {/* Step 3 */}
-              <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-amber-600/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 font-mono font-bold">
-                    03
-                  </div>
-                  <h3 className="font-bold text-base text-white mb-2">LSTM Inference</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    150-frame rolling ring buffer feeds ONNX Runtime Web. Quantized Bidirectional LSTM classifies fatigue state.
-                  </p>
+              {/* Stage 02 */}
+              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[#1c1f29] border border-[#434655]/35 p-5 sm:p-6 shadow-lg transition-transform hover:-translate-y-0.5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#adc6ff]">02</span>
+                  <span className="rounded-md bg-[#262a34] px-2.5 py-1 font-mono text-xs font-semibold text-[#4cd7f6]">
+                    WASM
+                  </span>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-800 font-mono text-[11px] text-amber-400 flex items-center gap-1">
-                  <ZapIcon className="w-3 h-3" /> &lt; 10ms Inference
-                </div>
+                <h3 className="font-headline text-lg font-bold text-white">MediaPipe 468 Mesh</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#c3c6d7]">
+                  Sub-pixel facial landmark extraction computing bilateral EAR and Mouth Aspect Ratio (MAR).
+                </p>
               </div>
 
-              {/* Step 4 */}
-              <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-rose-600/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4 font-mono font-bold">
-                    04
-                  </div>
-                  <h3 className="font-bold text-base text-white mb-2">Dual Action</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Immediate piercing Web Audio API alarm locally. Non-blocking Supabase telemetry push to Fleet Radar.
-                  </p>
+              <div className="flex items-center justify-center text-[#8d90a0]/50 py-1 lg:py-0">
+                <ArrowRightIcon className="w-5 h-5 rotate-90 lg:rotate-0" />
+              </div>
+
+              {/* Stage 03 */}
+              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[#1c1f29] border border-[#434655]/35 p-5 sm:p-6 shadow-lg transition-transform hover:-translate-y-0.5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#adc6ff]">03</span>
+                  <span className="rounded-md bg-[#262a34] px-2.5 py-1 font-mono text-xs font-semibold text-[#4edea3]">
+                    &lt;10ms
+                  </span>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-800 font-mono text-[11px] text-rose-400 flex items-center gap-1">
-                  <RadioIcon className="w-3 h-3" /> &lt; 50ms Realtime
+                <h3 className="font-headline text-lg font-bold text-white">Bidirectional LSTM</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#c3c6d7]">
+                  Quantized ONNX temporal model separating healthy 100–350ms blinks from 2.0s microsleep onset.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-center text-[#8d90a0]/50 py-1 lg:py-0">
+                <ArrowRightIcon className="w-5 h-5 rotate-90 lg:rotate-0" />
+              </div>
+
+              {/* Stage 04 */}
+              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[#1c1f29] border border-[#434655]/35 p-5 sm:p-6 shadow-lg transition-transform hover:-translate-y-0.5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#adc6ff]">04</span>
+                  <span className="rounded-md bg-[#262a34] px-2.5 py-1 font-mono text-xs font-semibold text-[#4cd7f6]">
+                    &lt;50ms
+                  </span>
                 </div>
+                <h3 className="font-headline text-lg font-bold text-white">Voice &amp; Radar Alert</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#c3c6d7]">
+                  Instant &ldquo;Warning! Be alert!&rdquo; cabin voice + chime synced with live Supabase Fleet Radar.
+                </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Feature Grid */}
-        <section className="px-6 py-16">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-md">
-              <EyeIcon className="w-8 h-8 text-blue-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">PERCLOS Metrics</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Computes Percentage of Eye Closure over time, the gold-standard metric validated in aviation and commercial transportation fatigue studies.
-              </p>
+        {/* Enterprise Capabilities Grid */}
+        <section className="w-full py-14 sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+            <div className="mb-10 flex flex-col gap-1.5">
+              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#4cd7f6]">
+                ENTERPRISE CAPABILITIES
+              </span>
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-white">
+                Engineered for Commercial Fleet Safety
+              </h2>
             </div>
 
-            <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-md">
-              <RadioIcon className="w-8 h-8 text-cyan-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">Supabase Realtime</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Row-Level Security (RLS) policies guarantee driver privacy while WebSocket streaming delivers live incident telemetry to operations commanders.
-              </p>
-            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {/* Card 1 */}
+              <div className="group relative overflow-hidden rounded-2xl bg-[#1c1f29]/90 border border-[#434655]/35 p-6 sm:p-8 shadow-xl transition-all hover:bg-[#262a34]/90">
+                <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[#0f69dc]/20 blur-2xl" />
+                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#262a34] text-[#adc6ff] shadow-md">
+                  <EyeIcon className="w-6 h-6" />
+                </div>
+                <h3 className="font-headline text-lg sm:text-xl font-bold text-white">
+                  PERCLOS Clinical Standard
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#c3c6d7]">
+                  NHTSA-aligned Percentage of Eyelid Closure over time with high-precision wall-clock tracking to eliminate false alarms.
+                </p>
+              </div>
 
-            <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-md">
-              <FileTextIcon className="w-8 h-8 text-emerald-400 mb-4" />
-              <h3 className="text-lg font-bold text-white mb-2">FastAPI Compliance PDF</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Asynchronous Python microservice computes driver risk score indices and exports branded PDF compliance reports for DOT and safety audits.
-              </p>
+              {/* Card 2 */}
+              <div className="group relative overflow-hidden rounded-2xl bg-[#1c1f29]/90 border border-[#434655]/35 p-6 sm:p-8 shadow-xl transition-all hover:bg-[#262a34]/90">
+                <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[#4cd7f6]/15 blur-2xl" />
+                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#262a34] text-[#4cd7f6] shadow-md">
+                  <RadioIcon className="w-6 h-6" />
+                </div>
+                <h3 className="font-headline text-lg sm:text-xl font-bold text-white">
+                  Supabase Realtime Radar
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#c3c6d7]">
+                  Row-Level Security protects driver identity while WebSocket streams deliver live fatigue coordinates to dispatchers.
+                </p>
+              </div>
+
+              {/* Card 3 */}
+              <div className="group relative overflow-hidden rounded-2xl bg-[#1c1f29]/90 border border-[#434655]/35 p-6 sm:p-8 shadow-xl transition-all hover:bg-[#262a34]/90 sm:col-span-2 lg:col-span-1">
+                <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[#4edea3]/15 blur-2xl" />
+                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#262a34] text-[#4edea3] shadow-md">
+                  <FileTextIcon className="w-6 h-6" />
+                </div>
+                <h3 className="font-headline text-lg sm:text-xl font-bold text-white">
+                  FastAPI Compliance PDF
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#c3c6d7]">
+                  Asynchronous Python analytics compute driver fatigue risk scores and export DOT-ready safety compliance reports.
+                </p>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950 px-6 py-8 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 DrowsiGuard. Built for driver safety and zero-fatigue transit.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/driver" className="hover:text-slate-300 transition">
+      <footer className="w-full bg-[#181b25] border-t border-[#434655]/35 py-7 px-4 sm:px-6 lg:px-10">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8d90a0]">
+          <p>&copy; 2026 DrowsiGuard ADAS Systems. Built for zero-fatigue transit.</p>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Link href="/driver" className="hover:text-[#dfe2ef] transition">
               Driver Cabin
             </Link>
-            <Link href="/manager" className="hover:text-slate-300 transition">
+            <Link href="/manager" className="hover:text-[#dfe2ef] transition">
               Fleet Radar
             </Link>
-            <span className="font-mono text-emerald-500">Edge System Ready</span>
+            <Link href="/login" className="hover:text-[#dfe2ef] transition">
+              Sign In
+            </Link>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[#4edea3]">
+              <span className="w-2 h-2 rounded-full bg-[#4edea3]" /> Edge System Ready
+            </span>
           </div>
         </div>
       </footer>
