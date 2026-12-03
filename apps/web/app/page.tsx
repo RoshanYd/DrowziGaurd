@@ -1,12 +1,5 @@
 import Link from "next/link";
-
-function ShieldIcon({ className = "w-5 h-5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  );
-}
+import BrandLogo from "@/components/BrandLogo";
 
 function EyeIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -85,12 +78,8 @@ export default function HomePage() {
       <header className="sticky top-0 w-full z-50 bg-[#0f131c]/85 backdrop-blur-xl border-b border-[#434655]/35 pt-safe">
         <div className="h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-2">
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#0f69dc] to-[#4cd7f6] p-[1px] shadow-lg shadow-[#0f69dc]/25 shrink-0">
-              <div className="w-full h-full bg-[#0a0e17] rounded-[11px] flex items-center justify-center">
-                <ShieldIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#adc6ff]" />
-              </div>
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <BrandLogo size="md" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-headline font-bold text-base sm:text-lg tracking-tight text-white truncate">
@@ -443,7 +432,10 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="w-full bg-[#181b25] border-t border-[#434655]/35 py-7 px-4 sm:px-6 lg:px-10">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8d90a0]">
-          <p>&copy; 2026 DrowsiGuard ADAS Systems. Built for zero-fatigue transit.</p>
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size="xs" />
+            <p>&copy; 2026 DrowsiGuard ADAS Systems. Built for zero-fatigue transit.</p>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <Link href="/driver" className="hover:text-[#dfe2ef] transition">
               Driver Cabin

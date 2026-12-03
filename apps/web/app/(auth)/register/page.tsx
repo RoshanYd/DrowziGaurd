@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Shield,
   Mail,
   Lock,
   User,
@@ -15,6 +14,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -79,8 +79,8 @@ export default function RegisterPage() {
 
         <div className="w-full bg-[#1c1f29]/95 border border-[#434655]/50 rounded-2xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
           <div className="text-center mb-6">
-            <div className="mx-auto w-12 h-12 rounded-xl bg-[#0f69dc]/20 border border-[#0f69dc]/45 flex items-center justify-center mb-3">
-              <Shield className="w-6 h-6 text-[#adc6ff]" />
+            <div className="flex justify-center mb-3">
+              <BrandLogo size="lg" />
             </div>
             <h1 className="font-headline text-2xl font-bold text-white">
               Create Account

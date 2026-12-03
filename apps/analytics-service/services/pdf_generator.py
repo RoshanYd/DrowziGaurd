@@ -6,6 +6,7 @@ Reports include driver summary, event breakdown, risk assessment,
 and shift timeline visualization.
 """
 
+import os
 from io import BytesIO
 from datetime import datetime
 from typing import Optional
@@ -15,6 +16,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm, inch
 from reportlab.lib.colors import HexColor
 from reportlab.platypus import (
+    Image as RLImage,
     SimpleDocTemplate,
     Paragraph,
     Spacer,
@@ -103,10 +105,37 @@ def generate_driver_pdf(
     )
 
     # ═══════════════════════════════════════
-    # HEADER
+    # HEADER (Official Brand Emblem + Title)
     # ═══════════════════════════════════════
-    elements.append(Paragraph("DrowsiGuard", title_style))
-    elements.append(Paragraph("Driver Fatigue Compliance Report", subtitle_style))
+    logo_path = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)), "assets", "logo.png"
+    )
+    if os.path.exists(logo_path):
+        header_table = Table(
+            [
+                [
+                    RLImage(logo_path, width=16 * mm, height=16 * mm),
+                    [
+                        Paragraph("DrowsiGuard", title_style),
+                        Paragraph("Driver Fatigue Compliance Report", subtitle_style),
+                    ],
+                ]
+            ],
+            colWidths=[20 * mm, 150 * mm],
+        )
+        header_table.setStyle(
+            TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+            ])
+        )
+        elements.append(header_table)
+    else:
+        elements.append(Paragraph("DrowsiGuard", title_style))
+        elements.append(Paragraph("Driver Fatigue Compliance Report", subtitle_style))
 
     report_date = datetime.utcnow().strftime("%B %d, %Y at %H:%M UTC")
     elements.append(Paragraph(f"Generated: {report_date}", body_style))

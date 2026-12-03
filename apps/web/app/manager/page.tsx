@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
-  Shield,
   Truck,
   AlertTriangle,
   Radio,
@@ -15,6 +14,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import FleetMap, { FleetVehicle } from "@/components/FleetMap";
+import BrandLogo from "@/components/BrandLogo";
 import { getActiveFleetAction } from "./actions";
 import { FatigueEvent } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
@@ -175,10 +175,8 @@ export default function FleetManagerPage() {
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#0f69dc]/20 border border-[#0f69dc]/40 flex items-center justify-center shrink-0">
-                <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-[#adc6ff]" />
-              </div>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <BrandLogo size="sm" />
               <div className="min-w-0">
                 <h1 className="font-headline font-bold text-sm sm:text-base leading-tight text-white truncate">
                   DrowsiGuard{" "}

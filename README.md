@@ -1,6 +1,9 @@
-# 🛡️ DrowsiGuard — Real-Time Driver Fatigue Monitoring Platform
+<div align="center">
+  <img src="apps/web/public/logo.png" alt="DrowsiGuard Official Logo" width="120" height="120" />
+  <h1>DrowsiGuard — Real-Time Driver Fatigue Monitoring Platform</h1>
+</div>
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.2-black?logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.0-black?logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime_Web-173KB-blueviolet?logo=onnx)](https://onnxruntime.ai/)
