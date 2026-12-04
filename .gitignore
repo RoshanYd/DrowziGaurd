@@ -9,6 +9,7 @@
 .env.test.local
 .env.production.local
 .env.*
+.envrc
 !.env.local.example
 *.pem
 *.key
@@ -16,14 +17,23 @@
 *.crt
 *.pfx
 *.p12
+*.jks
+*.keystore
+*.secret
 *.id_rsa
 *.id_dsa
 secrets/
 credentials/
+*credentials*.json
+*service_account*.json
+*service-account*.json
 tokens.json
 token.json
-service_account.json
 supabase-keys.json
+.vercel
+*.sqlite
+*.sqlite3
+*.db
 
 # Node.js / Next.js
 node_modules/
