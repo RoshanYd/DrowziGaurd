@@ -15,10 +15,11 @@ from datetime import datetime, timedelta
 from io import BytesIO
 from typing import Optional
 
+import httpx
 import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -50,7 +51,7 @@ app.add_middleware(
 )
 
 
-# ─── Supabase Client ───
+# ─── Supabase Client & JWT Verification ───
 def get_supabase() -> Client:
     url = os.getenv("NEXT_PUBLIC_SUPABASE_URL", "")
     key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "") or os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "")
@@ -60,6 +61,67 @@ def get_supabase() -> Client:
             detail="Supabase configuration missing. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY.",
         )
     return create_client(url, key)
+
+
+class AuthUser(BaseModel):
+    id: str
+    email: str = ""
+    role: str = "driver"
+
+
+async def verify_supabase_user(
+    authorization: Optional[str] = Header(default=None),
+) -> AuthUser:
+    """Verify Bearer JWT directly against Supabase Auth server and resolve PostgreSQL role."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Missing Bearer authentication token")
+
+    token = authorization.split(" ", 1)[1].strip()
+    url = os.getenv("NEXT_PUBLIC_SUPABASE_URL", "")
+    api_key = os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "") or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not url or not api_key:
+        raise HTTPException(status_code=500, detail="Supabase Auth configuration missing")
+
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        auth_res = await client.get(
+            f"{url.rstrip('/')}/auth/v1/user",
+            headers={"apikey": api_key, "Authorization": f"Bearer {token}"},
+        )
+
+    if auth_res.status_code != 200:
+        raise HTTPException(status_code=401, detail="Invalid or expired authentication token")
+
+    user_data = auth_res.json()
+    user_id = user_data.get("id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Unrecognized authentication token")
+
+    # Resolve authoritative role from profiles table using caller token (or service key)
+    resolved_role = (user_data.get("user_metadata") or {}).get("role", "driver")
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        prof_res = await client.get(
+            f"{url.rstrip('/')}/rest/v1/profiles",
+            params={"id": f"eq.{user_id}", "select": "role"},
+            headers={"apikey": api_key, "Authorization": f"Bearer {token}"},
+        )
+        if prof_res.status_code == 200:
+            rows = prof_res.json()
+            if isinstance(rows, list) and rows:
+                resolved_role = rows[0].get("role", resolved_role)
+
+    return AuthUser(
+        id=user_id,
+        email=user_data.get("email", ""),
+        role=resolved_role if resolved_role in ("driver", "manager") else "driver",
+    )
+
+
+def require_manager_or_self(current_user: AuthUser, target_driver_id: str) -> None:
+    if current_user.role != "manager" and current_user.id != target_driver_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Forbidden: Manager role or matching driver ownership required.",
+        )
 
 
 # ─── Pydantic Models ───
@@ -160,8 +222,10 @@ async def health_check():
 async def get_driver_risk(
     driver_id: str,
     days: int = Query(default=7, ge=1, le=90, description="Analysis window in days"),
+    current_user: AuthUser = Depends(verify_supabase_user),
 ):
     """Compute comprehensive risk score for a specific driver."""
+    require_manager_or_self(current_user, driver_id)
     supabase = get_supabase()
     
     since = (datetime.utcnow() - timedelta(days=days)).isoformat()
@@ -234,7 +298,10 @@ async def get_driver_risk(
 
 
 @app.get("/api/analytics/shift/{shift_id}/summary", response_model=ShiftSummary)
-async def get_shift_summary(shift_id: str):
+async def get_shift_summary(
+    shift_id: str,
+    current_user: AuthUser = Depends(verify_supabase_user),
+):
     """Get detailed analytics summary for a specific shift."""
     supabase = get_supabase()
     
@@ -244,6 +311,7 @@ async def get_shift_summary(shift_id: str):
         raise HTTPException(status_code=404, detail="Shift not found")
     
     shift = shift_res.data[0]
+    require_manager_or_self(current_user, shift["driver_id"])
     
     # Fetch events for this shift
     events_res = supabase.table("fatigue_events").select("*").eq("shift_id", shift_id).execute()
@@ -289,8 +357,10 @@ async def get_shift_summary(shift_id: str):
 
 
 @app.get("/api/analytics/fleet/overview", response_model=FleetOverview)
-async def get_fleet_overview():
+async def get_fleet_overview(current_user: AuthUser = Depends(verify_supabase_user)):
     """Get fleet-wide analytics overview for the current day."""
+    if current_user.role != "manager":
+        raise HTTPException(status_code=403, detail="Forbidden: Fleet Manager role required")
     supabase = get_supabase()
     
     today = datetime.utcnow().replace(hour=0, minute=0, second=0).isoformat()
@@ -334,8 +404,10 @@ async def get_fleet_overview():
 async def generate_driver_report(
     driver_id: str,
     days: int = Query(default=7, ge=1, le=90),
+    current_user: AuthUser = Depends(verify_supabase_user),
 ):
     """Generate and download a PDF compliance report for a driver."""
+    require_manager_or_self(current_user, driver_id)
     from services.pdf_generator import generate_driver_pdf
     
     supabase = get_supabase()

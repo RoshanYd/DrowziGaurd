@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import FleetMap, { FleetVehicle } from "@/components/FleetMap";
 import BrandLogo from "@/components/BrandLogo";
+import UserSessionBadge from "@/components/UserSessionBadge";
 import { getActiveFleetAction } from "./actions";
 import { FatigueEvent } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
@@ -99,14 +100,12 @@ export default function FleetManagerPage() {
     }
   }, []);
 
-  // Download PDF Compliance Report via FastAPI Microservice
+  // Download PDF Compliance Report via Authenticated Next.js API Proxy
   const handleDownloadPdf = async (driverId: string, driverName: string) => {
     setDownloadingReportId(driverId);
     try {
-      const analyticsUrl =
-        process.env.NEXT_PUBLIC_ANALYTICS_URL || "http://localhost:8000";
       const response = await fetch(
-        `${analyticsUrl}/api/analytics/report/${driverId}/pdf?days=7`
+        `/api/analytics/report/${driverId}/pdf?days=7`
       );
 
       if (!response.ok) {
@@ -204,6 +203,7 @@ export default function FleetManagerPage() {
               />
               <span className="hidden xs:inline">Refresh Fleet</span>
             </button>
+            <UserSessionBadge />
           </div>
         </div>
       </header>

@@ -1,67 +1,102 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Mail,
   Lock,
   ArrowRight,
   ArrowLeft,
   Eye,
+  EyeOff,
   Truck,
   AlertCircle,
+  CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/BrandLogo";
+import GoogleAuthButton from "@/components/GoogleAuthButton";
+import { UserRole } from "@/types/database";
 
-export default function LoginPage() {
+function LoginFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"driver" | "manager">("driver");
+  const [showPassword, setShowPassword] = useState(false);
+  const [role, setRole] = useState<UserRole>("driver");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const err = searchParams.get("error");
+    const status = searchParams.get("status");
+    const redirectTarget = searchParams.get("redirect");
+
+    if (err) setErrorMsg(err);
+    if (status === "password-updated") {
+      setStatusMsg("Your password has been updated securely. Please sign in.");
+    }
+    if (redirectTarget?.startsWith("/manager")) {
+      setRole("manager");
+    }
+  }, [searchParams]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
+    setStatusMsg(null);
 
     try {
       const supabase = createClient();
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim().toLowerCase(),
         password,
       });
 
       if (error) {
-        console.warn("Supabase auth notice:", error.message);
-        if (
-          error.message.includes("fetch failed") ||
-          error.message.includes("Invalid login credentials") ||
-          !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-          process.env.NEXT_PUBLIC_SUPABASE_URL.includes("your_supabase_url")
-        ) {
-          router.push(role === "driver" ? "/driver" : "/manager");
-          return;
-        }
         setErrorMsg(error.message);
         return;
       }
 
       if (data.user) {
-        router.push(role === "driver" ? "/driver" : "/manager");
+        // Always route according to verified PostgreSQL profile role
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", data.user.id)
+          .maybeSingle();
+
+        const verifiedRole: UserRole =
+          profile?.role === "manager" || profile?.role === "driver"
+            ? profile.role
+            : data.user.user_metadata?.role === "manager"
+            ? "manager"
+            : "driver";
+
+        const redirectParam = searchParams.get("redirect");
+        if (redirectParam && redirectParam.startsWith("/")) {
+          if (redirectParam.startsWith("/manager") && verifiedRole !== "manager") {
+            router.replace("/driver");
+          } else {
+            router.replace(redirectParam);
+          }
+        } else {
+          router.replace(verifiedRole === "manager" ? "/manager" : "/driver");
+        }
+        router.refresh();
       }
-    } catch {
-      router.push(role === "driver" ? "/driver" : "/manager");
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Authentication failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleDemoQuickAccess = (selectedRole: "driver" | "manager") => {
-    router.push(selectedRole === "driver" ? "/driver" : "/manager");
   };
 
   return (
@@ -87,9 +122,16 @@ export default function LoginPage() {
               Sign In to DrowsiGuard
             </h1>
             <p className="text-xs text-[#8d90a0] mt-1">
-              Real-Time Driver Fatigue Surveillance Portal
+              Encrypted access for Drivers &amp; Fleet Operations Managers
             </p>
           </div>
+
+          {statusMsg && (
+            <div className="mb-4 p-3 rounded-xl bg-[#007d55]/25 border border-[#4edea3]/40 text-[#4edea3] text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{statusMsg}</span>
+            </div>
+          )}
 
           {errorMsg && (
             <div className="mb-4 p-3 rounded-xl bg-[#93000a]/35 border border-red-500/40 text-[#ffdad6] text-xs flex items-center gap-2">
@@ -98,38 +140,53 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            {/* Role Selector */}
-            <div>
-              <label className="text-xs font-semibold text-[#c3c6d7] block mb-1.5">
-                Portal Access Role
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRole("driver")}
-                  className={`min-h-[44px] py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-                    role === "driver"
-                      ? "bg-[#0f69dc] border-[#adc6ff]/40 text-white shadow-lg shadow-[#0f69dc]/25"
-                      : "bg-[#0a0e17] border-[#434655]/45 text-[#8d90a0] hover:text-white"
-                  }`}
-                >
-                  <Eye className="w-3.5 h-3.5" /> Driver Cabin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole("manager")}
-                  className={`min-h-[44px] py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-                    role === "manager"
-                      ? "bg-[#0f69dc] border-[#adc6ff]/40 text-white shadow-lg shadow-[#0f69dc]/25"
-                      : "bg-[#0a0e17] border-[#434655]/45 text-[#8d90a0] hover:text-white"
-                  }`}
-                >
-                  <Truck className="w-3.5 h-3.5" /> Fleet Manager
-                </button>
-              </div>
+          {/* Portal Role Selector */}
+          <div className="mb-4">
+            <label className="text-xs font-semibold text-[#c3c6d7] block mb-1.5">
+              Portal Access Role
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setRole("driver")}
+                className={`min-h-[44px] py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                  role === "driver"
+                    ? "bg-[#0f69dc] border-[#adc6ff]/40 text-white shadow-lg shadow-[#0f69dc]/25"
+                    : "bg-[#0a0e17] border-[#434655]/45 text-[#8d90a0] hover:text-white"
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" /> Driver Cabin
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole("manager")}
+                className={`min-h-[44px] py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                  role === "manager"
+                    ? "bg-[#0f69dc] border-[#adc6ff]/40 text-white shadow-lg shadow-[#0f69dc]/25"
+                    : "bg-[#0a0e17] border-[#434655]/45 text-[#8d90a0] hover:text-white"
+                }`}
+              >
+                <Truck className="w-3.5 h-3.5" /> Fleet Manager
+              </button>
             </div>
+          </div>
 
+          {/* Continue with Google (Driver & Manager) */}
+          <GoogleAuthButton
+            role={role}
+            label="Continue with Google"
+            onError={(msg) => setErrorMsg(msg)}
+          />
+
+          <div className="relative my-5 flex items-center">
+            <div className="flex-grow border-t border-[#434655]/40" />
+            <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-[#8d90a0]">
+              or sign in with email
+            </span>
+            <div className="flex-grow border-t border-[#434655]/40" />
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
             {/* Email */}
             <div>
               <label className="text-xs font-semibold text-[#c3c6d7] block mb-1.5">
@@ -139,6 +196,7 @@ export default function LoginPage() {
                 <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8d90a0]" />
                 <input
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -150,66 +208,84 @@ export default function LoginPage() {
 
             {/* Password */}
             <div>
-              <label className="text-xs font-semibold text-[#c3c6d7] block mb-1.5">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-semibold text-[#c3c6d7]">
+                  Password
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-[11px] text-[#4cd7f6] hover:underline font-medium"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8d90a0]" />
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-11 min-h-[44px] bg-[#0a0e17] border border-[#434655]/45 rounded-xl pl-10 pr-3 text-xs text-white placeholder-[#8d90a0] focus:outline-none focus:border-[#4cd7f6]"
+                  className="w-full h-11 min-h-[44px] bg-[#0a0e17] border border-[#434655]/45 rounded-xl pl-10 pr-10 text-xs text-white placeholder-[#8d90a0] focus:outline-none focus:border-[#4cd7f6]"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8d90a0] hover:text-white transition"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full min-h-[46px] py-2.5 rounded-xl bg-[#0f69dc] hover:bg-[#2563eb] text-white font-headline text-xs font-bold tracking-wide transition shadow-lg shadow-[#0f69dc]/30 glow-blue disabled:opacity-50 flex items-center justify-center gap-1.5 mt-2"
+              className="w-full min-h-[46px] py-2.5 rounded-xl bg-[#0f69dc] hover:bg-[#2563eb] text-white font-headline text-xs sm:text-sm font-bold tracking-wide transition shadow-lg shadow-[#0f69dc]/30 glow-blue disabled:opacity-50 flex items-center justify-center gap-1.5 mt-2"
             >
-              {loading ? "Authenticating..." : "Sign In to Portal"}
-              <ArrowRight className="w-3.5 h-3.5" />
+              {loading ? "Verifying Credentials..." : "Sign In to Portal"}
+              <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          {/* Demo One-Click Access */}
-          <div className="mt-6 pt-5 border-t border-[#434655]/35 text-center">
-            <span className="text-[11px] text-[#8d90a0] block mb-2.5">
-              Instant Demo Access (No Credentials Required)
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleDemoQuickAccess("driver")}
-                className="min-h-[40px] py-2 px-3 rounded-xl border border-[#434655]/45 bg-[#181b25] hover:bg-[#262a34] text-[11px] font-medium text-[#dfe2ef] transition"
-              >
-                Demo as Driver
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoQuickAccess("manager")}
-                className="min-h-[40px] py-2 px-3 rounded-xl border border-[#434655]/45 bg-[#181b25] hover:bg-[#262a34] text-[11px] font-medium text-[#dfe2ef] transition"
-              >
-                Demo as Manager
-              </button>
-            </div>
+          {/* Security Note */}
+          <div className="mt-5 pt-4 border-t border-[#434655]/35 flex items-center justify-center gap-1.5 text-[11px] text-[#8d90a0]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#4edea3] shrink-0" />
+            <span>Bcrypt Password Hashing • PKCE OAuth • Row-Level Security</span>
           </div>
 
-          <div className="mt-5 text-center text-xs text-[#8d90a0]">
+          <div className="mt-4 text-center text-xs text-[#8d90a0]">
             Need an account?{" "}
             <Link
               href="/register"
               className="text-[#4cd7f6] hover:underline font-semibold"
             >
-              Create Profile
+              Create Account
             </Link>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#0f131c] flex items-center justify-center text-xs text-[#8d90a0]">
+          Loading authentication portal...
+        </div>
+      }
+    >
+      <LoginFormContent />
+    </Suspense>
   );
 }

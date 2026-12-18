@@ -23,6 +23,7 @@ import {
 import WebcamMonitor from "@/components/WebcamMonitor";
 import AlertOverlay from "@/components/AlertOverlay";
 import BrandLogo from "@/components/BrandLogo";
+import UserSessionBadge from "@/components/UserSessionBadge";
 import { startShiftAction, stopShiftAction } from "./actions";
 import { FatigueEventType, Shift } from "@/types/database";
 import { playAlertChime, speakAlertVoice } from "@/lib/speech";
@@ -52,6 +53,7 @@ export default function DriverCabinPage() {
   const [vehiclePlate, setVehiclePlate] = useState("DL-01-AX-9942");
   const [activeShift, setActiveShift] = useState<Shift | null>(null);
   const [isStartingShift, setIsStartingShift] = useState(false);
+  const [shiftError, setShiftError] = useState<string | null>(null);
   const [shiftDurationSeconds, setShiftDurationSeconds] = useState(0);
 
   // Camera active state (Pause / Resume Camera)
@@ -109,11 +111,14 @@ export default function DriverCabinPage() {
   const handleStartShift = async () => {
     if (!vehiclePlate.trim()) return;
     setIsStartingShift(true);
+    setShiftError(null);
     setIsCameraActive(true);
     try {
       const res = await startShiftAction(vehiclePlate);
       if (res.success && res.data) {
         setActiveShift(res.data);
+      } else if (res.error) {
+        setShiftError(res.error);
       }
     } finally {
       setIsStartingShift(false);
@@ -344,6 +349,8 @@ export default function DriverCabinPage() {
             >
               <Maximize2 className="w-4 h-4" />
             </button>
+
+            <UserSessionBadge />
           </div>
         </div>
       </header>
@@ -435,6 +442,12 @@ export default function DriverCabinPage() {
                 </button>
               </div>
             </div>
+
+            {shiftError && (
+              <p className="text-xs text-[#ffb4ab] bg-[#93000a]/30 border border-red-500/35 rounded-xl px-3 py-2">
+                {shiftError}
+              </p>
+            )}
           </div>
 
           {/* Cabin Alert Audio Card */}

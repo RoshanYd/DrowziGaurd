@@ -99,9 +99,9 @@ export default function HomePage() {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/login"
-              className="hidden md:inline-flex px-3.5 py-2 rounded-xl text-[#c3c6d7] hover:text-white hover:bg-[#262a34] text-xs font-semibold items-center gap-1.5 transition"
+              className="inline-flex px-3 sm:px-3.5 py-2 rounded-xl border border-[#434655]/40 sm:border-transparent text-[#c3c6d7] hover:text-white hover:bg-[#262a34] text-xs font-semibold items-center gap-1.5 transition"
             >
-              <LogInIcon className="w-3.5 h-3.5" /> Sign In
+              <LogInIcon className="w-3.5 h-3.5" /> <span>Sign In</span>
             </Link>
             <Link
               href="/driver"
