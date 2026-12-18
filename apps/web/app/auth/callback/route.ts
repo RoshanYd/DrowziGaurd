@@ -1,16 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { EmailOtpType } from "@supabase/supabase-js";
 import { UserRole } from "@/types/database";
 
 /**
- * Handles PKCE code exchanges for:
+ * Handles PKCE OAuth & OTP code exchanges for:
  * 1. Google OAuth sign-in / registration (/auth/callback?role=driver|manager)
- * 2. Email signup confirmation links
- * 3. Forgot-password recovery links (/auth/callback?next=/reset-password)
+ * 2. Cross-browser OTP token_hash links (?token_hash=...&type=...)
+ * 3. Email confirmation & recovery PKCE links (with graceful cross-browser fallback)
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
+  const tokenHash = searchParams.get("token_hash");
+  const otpType = searchParams.get("type") as EmailOtpType | null;
   const nextParam = searchParams.get("next");
   const requestedRoleParam = searchParams.get("role");
   const oauthError = searchParams.get("error_description") || searchParams.get("error");
@@ -21,7 +24,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (!code) {
+  if (!code && !(tokenHash && otpType)) {
     return NextResponse.redirect(
       `${origin}/login?error=${encodeURIComponent("Missing authentication code. Please try signing in again.")}`
     );
@@ -30,7 +33,6 @@ export async function GET(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-  // Track cookies set during code exchange so we can attach them to the final redirect response
   const cookiesToApply: Array<{
     name: string;
     value: string;
@@ -54,24 +56,51 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  let user = null;
+  let errorMessage: string | null = null;
 
-  if (error || !data.user) {
+  if (tokenHash && otpType) {
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: otpType,
+    });
+    user = data?.user ?? null;
+    errorMessage = error?.message ?? null;
+  } else if (code) {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    user = data?.user ?? null;
+    errorMessage = error?.message ?? null;
+  }
+
+  if (errorMessage || !user) {
+    const isPkceVerifierMissing =
+      errorMessage?.toLowerCase().includes("code verifier") ||
+      errorMessage?.toLowerCase().includes("pkce");
+
+    if (isPkceVerifierMissing) {
+      if (nextParam === "/reset-password" || otpType === "recovery") {
+        return NextResponse.redirect(
+          `${origin}/forgot-password?error=${encodeURIComponent(
+            "Reset link was opened in a different browser. Please request a fresh recovery link here."
+          )}`
+        );
+      }
+      // Supabase already verified the user's email prior to redirect
+      return NextResponse.redirect(`${origin}/login?status=email-verified`);
+    }
+
     return NextResponse.redirect(
       `${origin}/login?error=${encodeURIComponent(
-        error?.message || "Authentication verification failed. Please retry."
+        errorMessage || "Authentication verification failed. Please retry."
       )}`
     );
   }
 
-  const user = data.user;
   let destination = "/driver";
 
-  // Password recovery redirect
-  if (nextParam === "/reset-password") {
+  if (nextParam === "/reset-password" || otpType === "recovery") {
     destination = "/reset-password";
   } else {
-    // Check authoritative profile row
     const { data: existingProfile } = await supabase
       .from("profiles")
       .select("id, full_name, role, created_at")
@@ -104,7 +133,6 @@ export async function GET(request: NextRequest) {
       existingProfile.role !== "manager" &&
       existingProfile.created_at
     ) {
-      // Allow initial OAuth role assignment within 60s of signup
       const ageMs = Date.now() - new Date(existingProfile.created_at).getTime();
       if (ageMs <= 60_000) {
         const { error: updateErr } = await supabase
@@ -117,18 +145,13 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Keep auth metadata in sync cleanly
     if (user.user_metadata?.role !== finalRole) {
       await supabase.auth.updateUser({
         data: { role: finalRole, full_name: fullName },
       });
     }
 
-    if (finalRole === "manager") {
-      destination = "/manager";
-    } else {
-      destination = "/driver";
-    }
+    destination = finalRole === "manager" ? "/manager" : "/driver";
   }
 
   const response = NextResponse.redirect(`${origin}${destination}`);

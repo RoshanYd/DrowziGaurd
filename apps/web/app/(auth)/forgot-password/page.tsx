@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   KeyRound,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { createEmailFlowClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/BrandLogo";
 
 export default function ForgotPasswordPage() {
@@ -36,11 +36,11 @@ export default function ForgotPasswordPage() {
     setErrorMsg(null);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(
+      const emailAuthClient = createEmailFlowClient();
+      const { error } = await emailAuthClient.auth.resetPasswordForEmail(
         email.trim().toLowerCase(),
         {
-          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+          redirectTo: `${window.location.origin}/auth/confirm?next=/reset-password`,
         }
       );
 

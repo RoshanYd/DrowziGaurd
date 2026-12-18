@@ -39,6 +39,8 @@ function LoginFormContent() {
     if (err) setErrorMsg(err);
     if (status === "password-updated") {
       setStatusMsg("Your password has been updated securely. Please sign in.");
+    } else if (status === "email-verified") {
+      setStatusMsg("Your email is verified! Please sign in below to continue.");
     }
     if (redirectTarget?.startsWith("/manager")) {
       setRole("manager");

@@ -17,7 +17,7 @@ import {
   Check,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, createEmailFlowClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/BrandLogo";
 import GoogleAuthButton from "@/components/GoogleAuthButton";
 import { UserRole } from "@/types/database";
@@ -71,12 +71,12 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signUp({
+      const emailAuthClient = createEmailFlowClient();
+      const { data, error } = await emailAuthClient.auth.signUp({
         email: email.trim().toLowerCase(),
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?role=${role}`,
+          emailRedirectTo: `${window.location.origin}/auth/confirm?role=${role}`,
           data: {
             full_name: fullName.trim(),
             role,
@@ -93,6 +93,15 @@ export default function RegisterPage() {
       if (data.user && !data.session) {
         setVerificationEmailSent(true);
         return;
+      }
+
+      // Sync immediate session into SSR cookies if email auto-confirm is enabled
+      if (data.session) {
+        const ssrSupabase = createClient();
+        await ssrSupabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
       }
 
       // Active session granted immediately -> route to dashboard
