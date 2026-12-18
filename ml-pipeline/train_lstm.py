@@ -13,15 +13,14 @@ Input:  ml-pipeline/data/features_{train,val,test}.csv
 Output: ml-pipeline/models/drowsiness_lstm.pth
 """
 
-import os
 import sys
+import random
 import argparse
 import json
 from pathlib import Path
-from datetime import datetime
 
 # Set utf-8 stdout encoding for Windows
-if sys.platform == "win32":
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 import numpy as np
@@ -37,7 +36,6 @@ from sklearn.metrics import (
     confusion_matrix,
     classification_report,
 )
-from tqdm import tqdm
 import matplotlib
 
 matplotlib.use("Agg")
@@ -73,18 +71,32 @@ class DrowsinessSequenceDataset(Dataset):
     - Apply light Gaussian noise augmentation for robustness
     """
 
-    def __init__(self, csv_path: str, seq_len: int = 30, features: list = None, augment: bool = False):
+    def __init__(
+        self,
+        csv_path: str,
+        seq_len: int = 30,
+        features: list = None,
+        augment: bool = False,
+        feature_mean: np.ndarray = None,
+        feature_std: np.ndarray = None,
+    ):
         self.seq_len = seq_len
         self.features = features or ["ear_avg", "mar"]
         self.augment = augment
 
-        df = pd.read_csv(csv_path)
+        df = pd.read_csv(csv_path).dropna(subset=self.features + ["label"])
+        if len(df) == 0:
+            raise ValueError(f"Dataset CSV is empty after dropping NaNs: {csv_path}")
+
         self.sequences = []
         self.labels = []
 
         for label in [0, 1]:
             class_data = df[df["label"] == label][self.features].values.astype(np.float32)
-            
+
+            if len(class_data) == 0:
+                continue
+
             if len(class_data) < seq_len:
                 # Pad with repeats if insufficient data
                 repeats = (seq_len // len(class_data)) + 1
@@ -99,13 +111,20 @@ class DrowsinessSequenceDataset(Dataset):
                     self.sequences.append(seq)
                     self.labels.append(label)
 
-        self.sequences = np.array(self.sequences)
-        self.labels = np.array(self.labels)
+        if len(self.sequences) == 0:
+            raise ValueError(f"No valid sequences constructed from {csv_path}")
 
-        # Compute and store normalization stats
-        all_features = df[self.features].values.astype(np.float32)
-        self.feature_mean = all_features.mean(axis=0)
-        self.feature_std = all_features.std(axis=0) + 1e-8
+        self.sequences = np.array(self.sequences, dtype=np.float32)
+        self.labels = np.array(self.labels, dtype=np.float32)
+
+        # Compute normalization stats strictly from training split; reuse for val/test
+        if feature_mean is not None and feature_std is not None:
+            self.feature_mean = np.asarray(feature_mean, dtype=np.float32)
+            self.feature_std = np.asarray(feature_std, dtype=np.float32)
+        else:
+            all_features = df[self.features].values.astype(np.float32)
+            self.feature_mean = all_features.mean(axis=0)
+            self.feature_std = all_features.std(axis=0) + 1e-8
 
         # Normalize sequences
         self.sequences = (self.sequences - self.feature_mean) / self.feature_std
@@ -206,7 +225,8 @@ class DrowsinessLSTM(nn.Module):
 
 def train_epoch(model, loader, optimizer, criterion, device):
     model.train()
-    total_loss = 0
+    total_loss = 0.0
+    total_samples = 0
     all_preds, all_labels = [], []
 
     for sequences, labels in loader:
@@ -223,19 +243,25 @@ def train_epoch(model, loader, optimizer, criterion, device):
 
         optimizer.step()
 
-        total_loss += loss.item() * sequences.size(0)
+        batch_len = sequences.size(0)
+        total_loss += loss.item() * batch_len
+        total_samples += batch_len
         preds = (torch.sigmoid(outputs) > 0.5).float()
         all_preds.extend(preds.cpu().numpy().flatten())
         all_labels.extend(labels.cpu().numpy().flatten())
 
-    avg_loss = total_loss / len(loader.dataset)
+    if total_samples == 0:
+        return 0.0, 0.0
+
+    avg_loss = total_loss / total_samples
     accuracy = accuracy_score(all_labels, all_preds)
     return avg_loss, accuracy
 
 
 def evaluate(model, loader, criterion, device):
     model.eval()
-    total_loss = 0
+    total_loss = 0.0
+    total_samples = 0
     all_preds, all_labels = [], []
 
     with torch.no_grad():
@@ -246,12 +272,17 @@ def evaluate(model, loader, criterion, device):
             outputs = model(sequences)
             loss = criterion(outputs, labels)
 
-            total_loss += loss.item() * sequences.size(0)
+            batch_len = sequences.size(0)
+            total_loss += loss.item() * batch_len
+            total_samples += batch_len
             preds = (torch.sigmoid(outputs) > 0.5).float()
             all_preds.extend(preds.cpu().numpy().flatten())
             all_labels.extend(labels.cpu().numpy().flatten())
 
-    avg_loss = total_loss / len(loader.dataset)
+    if total_samples == 0:
+        return 0.0, 0.0, np.array([]), np.array([])
+
+    avg_loss = total_loss / total_samples
     accuracy = accuracy_score(all_labels, all_preds)
     return avg_loss, accuracy, np.array(all_preds), np.array(all_labels)
 
@@ -297,7 +328,15 @@ def main():
     parser.add_argument("--seq-len", type=int, default=DEFAULT_CONFIG["sequence_length"])
     parser.add_argument("--hidden-size", type=int, default=DEFAULT_CONFIG["hidden_size"])
     parser.add_argument("--num-layers", type=int, default=DEFAULT_CONFIG["num_layers"])
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+
+    # Deterministic seeds for reproducibility
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(args.seed)
 
     data_dir = Path(args.data_dir)
     output_dir = Path(args.output_dir)
@@ -334,10 +373,29 @@ def main():
 
     features = DEFAULT_CONFIG["features"]
     train_dataset = DrowsinessSequenceDataset(train_csv, args.seq_len, features, augment=True)
-    val_dataset = DrowsinessSequenceDataset(val_csv, args.seq_len, features, augment=False)
-    test_dataset = DrowsinessSequenceDataset(test_csv, args.seq_len, features, augment=False)
+    val_dataset = DrowsinessSequenceDataset(
+        val_csv,
+        args.seq_len,
+        features,
+        augment=False,
+        feature_mean=train_dataset.feature_mean,
+        feature_std=train_dataset.feature_std,
+    )
+    test_dataset = DrowsinessSequenceDataset(
+        test_csv,
+        args.seq_len,
+        features,
+        augment=False,
+        feature_mean=train_dataset.feature_mean,
+        feature_std=train_dataset.feature_std,
+    )
 
-    train_loader = DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True, drop_last=True)
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+        drop_last=len(train_dataset) >= args.batch_size,
+    )
     val_loader = DataLoader(val_dataset, batch_size=args.batch_size, shuffle=False)
     test_loader = DataLoader(test_dataset, batch_size=args.batch_size, shuffle=False)
 
@@ -368,6 +426,8 @@ def main():
     # ── Training Loop ──
     best_val_loss = float("inf")
     patience_counter = 0
+    checkpoint_saved = False
+    checkpoint_path = output_dir / "drowsiness_lstm.pth"
     train_losses, val_losses = [], []
     train_accs, val_accs = [], []
 
@@ -388,7 +448,7 @@ def main():
         val_accs.append(val_acc)
 
         marker = ""
-        if val_loss < best_val_loss:
+        if np.isfinite(val_loss) and val_loss < best_val_loss:
             best_val_loss = val_loss
             patience_counter = 0
             # Save best model
@@ -409,7 +469,8 @@ def main():
                     "feature_mean": train_dataset.feature_mean.tolist(),
                     "feature_std": train_dataset.feature_std.tolist(),
                 },
-            }, output_dir / "drowsiness_lstm.pth")
+            }, checkpoint_path)
+            checkpoint_saved = True
             marker = " ★"
         else:
             patience_counter += 1
@@ -424,29 +485,52 @@ def main():
             break
 
     # ── Plot Training Curves ──
-    plot_training_curves(train_losses, val_losses, train_accs, val_accs, output_dir)
+    if train_losses:
+        plot_training_curves(train_losses, val_losses, train_accs, val_accs, output_dir)
 
     # ── Test Evaluation ──
     print(f"\n{'=' * 70}")
     print("  📊 Test Set Evaluation")
     print(f"{'=' * 70}")
 
-    # Load best model
-    checkpoint = torch.load(output_dir / "drowsiness_lstm.pth", map_location=device, weights_only=False)
-    model.load_state_dict(checkpoint["model_state_dict"])
+    # Load best checkpoint if saved
+    if checkpoint_saved and checkpoint_path.exists():
+        checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+        model.load_state_dict(checkpoint["model_state_dict"])
+    else:
+        torch.save({
+            "epoch": 0,
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+            "val_loss": best_val_loss,
+            "val_acc": 0.0,
+            "config": {
+                "input_size": len(features),
+                "hidden_size": args.hidden_size,
+                "num_layers": args.num_layers,
+                "dropout": DEFAULT_CONFIG["dropout"],
+                "bidirectional": DEFAULT_CONFIG["bidirectional"],
+                "seq_len": args.seq_len,
+                "features": features,
+                "feature_mean": train_dataset.feature_mean.tolist(),
+                "feature_std": train_dataset.feature_std.tolist(),
+            },
+        }, checkpoint_path)
 
     test_loss, test_acc, test_preds, test_labels = evaluate(model, test_loader, criterion, device)
 
     print(f"\n  Test Loss:     {test_loss:.4f}")
     print(f"  Test Accuracy: {test_acc:.1%}")
-    print(f"\n  Precision: {precision_score(test_labels, test_preds):.4f}")
-    print(f"  Recall:    {recall_score(test_labels, test_preds):.4f}")
-    print(f"  F1 Score:  {f1_score(test_labels, test_preds):.4f}")
+    print(f"\n  Precision: {precision_score(test_labels, test_preds, zero_division=0):.4f}")
+    print(f"  Recall:    {recall_score(test_labels, test_preds, zero_division=0):.4f}")
+    print(f"  F1 Score:  {f1_score(test_labels, test_preds, zero_division=0):.4f}")
     print(f"\n  Confusion Matrix:")
-    cm = confusion_matrix(test_labels, test_preds)
+    cm = confusion_matrix(test_labels, test_preds, labels=[0, 1])
     print(f"    TN={int(cm[0][0]):>4}  FP={int(cm[0][1]):>4}")
     print(f"    FN={int(cm[1][0]):>4}  TP={int(cm[1][1]):>4}")
-    print(f"\n  {classification_report(test_labels, test_preds, target_names=['Alert', 'Drowsy'])}")
+    print(
+        f"\n  {classification_report(test_labels, test_preds, labels=[0, 1], target_names=['Alert', 'Drowsy'], zero_division=0)}"
+    )
 
     # Save normalization stats for inference
     norm_stats = {
