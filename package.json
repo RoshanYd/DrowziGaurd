@@ -7,7 +7,10 @@
     "dev": "npm run dev --prefix apps/web",
     "build": "npm run build --prefix apps/web",
     "start": "npm run start --prefix apps/web",
-    "lint": "npm run lint --prefix apps/web"
+    "lint": "npm run lint --prefix apps/web",
+    "test:web": "node --test tests/web/auth_and_security.test.mjs",
+    "test:py": "pytest -v tests/pytest",
+    "test": "npm run test:web && npm run test:py"
   },
   "keywords": [
     "drowsiness-detection",
